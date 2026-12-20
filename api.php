@@ -9,6 +9,7 @@
 
 require_once __DIR__ . '/../../src/bootstrap.php';
 require_once __DIR__ . '/../../src/setup.php';
+require_once __DIR__ . '/../../src/helpers.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -53,6 +54,7 @@ if ($verb === 'GET') {
         'mention'         => 'You were mentioned',
         'follow'          => 'New follower',
         'role'            => 'Your role was updated',
+        'report'          => 'New content report',
     ];
     foreach ($items as &$it) {
         $title = (string)($it['title'] ?? '');
@@ -76,7 +78,11 @@ if ($verb === 'POST') {
     $data = json_decode($raw, true);
     $id = isset($data['id']) ? (int)$data['id'] : 0;
 
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', (string)($data['csrf_token'] ?? ''))) {
+    $token = (string)($data['csrf_token'] ?? '');
+    $validCsrf = function_exists('csrf_validate_token_value')
+        ? csrf_validate_token_value($token)
+        : (isset($_SESSION['csrf_token']) && hash_equals((string)$_SESSION['csrf_token'], $token));
+    if (!$validCsrf) {
         http_response_code(403);
         echo json_encode(['error' => 'invalid_csrf']);
         exit;

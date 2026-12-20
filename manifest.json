@@ -1,6 +1,6 @@
 {
     "name": "bellbored",
-    "version": "1.0.14",
+    "version": "1.1.0",
     "author": "mlzog",
     "description": "Notification bell that displays in-app notifications written by the core and other plugins",
     "bootstrap": "bellbored.php",
@@ -14,6 +14,7 @@
         "assets\/css\/bellbored.css",
         "assets\/js\/bellbored.js",
         "lang\/en.json",
+        "lang\/it.json",
         "page\/notifications.php"
     ]
 }

@@ -68,21 +68,33 @@ function bellbored_init() {
         } catch (Throwable $e) {}
     }
 
+    if (function_exists('generate_csrf_token')) {
+        generate_csrf_token();
+    }
+
     $bbVer = function($rel) use ($pluginUrl) {
         $f = __DIR__ . '/' . $rel;
         return $pluginUrl . '/' . $rel . '?v=' . (file_exists($f) ? filemtime($f) : time());
     };
     $cssUrl = $bbVer('assets/css/bellbored.css');
     $jsUrl = $bbVer('assets/js/bellbored.js');
-    $csrfToken = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES);
+    $csrfToken = $_SESSION['csrf_token'] ?? '';
     $nonce = App::getInstance()->cspNonce ?? '';
+    $ptLabel = function($key, $fallback) {
+        $value = function_exists('pt') ? pt('bellbored', $key) : $key;
+        return ($value === $key || $value === '') ? $fallback : $value;
+    };
     $labels = [
-        'markAllRead' => pt('bellbored', 'mark_all_read'),
-        'markRead'    => pt('bellbored', 'mark_read'),
+        'notifications'      => $ptLabel('notifications', 'Notifications'),
+        'markAllRead'        => $ptLabel('mark_all_read', 'Mark all as read'),
+        'markRead'           => $ptLabel('mark_read', 'Mark as read'),
+        'noNotifications'    => $ptLabel('no_notifications', 'No notifications'),
+        'loading'            => $ptLabel('loading', 'Loading…'),
+        'openNotifications'  => $ptLabel('open_notifications', 'Open notifications'),
     ];
 
     $head = '<link href="' . $cssUrl . '" rel="stylesheet">' . "\n";
-    $head .= '<script nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '">window.bellbored = window.bellbored || {};window.bellbored.apiUrl = ' . json_encode($apiUrl) . ';window.bellbored.baseUrl = ' . json_encode($baseUrl) . ';window.bellbored.csrfToken = ' . json_encode($csrfToken) . ';window.bellbored.currentUserId = ' . json_encode($_SESSION['user_id'] ?? 0) . ';window.bellbored.loggedIn = ' . json_encode(!empty($_SESSION['user_id'])) . ';window.bellbored.labels = ' . json_encode($labels) . ';</script>' . "\n";
+    $head .= '<script nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '">window.bellbored = window.bellbored || {};window.bellbored.apiUrl = ' . json_encode($apiUrl) . ';window.bellbored.baseUrl = ' . json_encode($baseUrl) . ';window.bellbored.csrfToken = ' . json_encode($csrfToken) . ';window.bellbored.currentUserId = ' . json_encode($_SESSION['user_id'] ?? 0) . ';window.bellbored.loggedIn = ' . json_encode(!empty($_SESSION['user_id'])) . ';window.bellbored.labels = ' . json_encode($labels, JSON_UNESCAPED_UNICODE) . ';</script>' . "\n";
 
     $footer = '<script src="' . $jsUrl . '" nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
 
@@ -137,8 +149,9 @@ function bellbored_handle_page(string $method): void
         die('Login required');
     }
     if ($method === 'POST' && csrf_validate_request()) {
-        if (isset($_POST['do']) && $_POST['do'] === 'mark_read' && isset($_GET['id'])) {
-            $id = (int)$_GET['id'];
+        $markId = $_POST['id'] ?? $_GET['id'] ?? 0;
+        if (isset($_POST['do']) && $_POST['do'] === 'mark_read' && (int)$markId > 0) {
+            $id = (int)$markId;
             if ($id > 0) {
                 $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?")
                     ->execute([$id, $_SESSION['user_id']]);

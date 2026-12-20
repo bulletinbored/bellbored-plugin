@@ -22,7 +22,7 @@ if (!function_exists('bellbored_render_notification')) {
         return trim(preg_replace('/\s+/u', ' ', $html));
     }
 }
-include __DIR__.'/../../../views/header.php'; render_header('Notifications'); ?>
+include __DIR__.'/../../../views/header.php'; render_header(t('notifications')); ?>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="<?= url('home') ?>"><?= t('all_discussions') ?></a></li>
@@ -36,7 +36,7 @@ include __DIR__.'/../../../views/header.php'; render_header('Notifications'); ?>
         <form method="POST" action="<?= url('notifications') ?>" class="text-end mb-3">
             <input type="hidden" name="csrf_token" value="<?= generate_csrf_token() ?>">
             <input type="hidden" name="do" value="mark_all_read">
-            <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-check-double me-1"></i>Mark all read</button>
+            <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-check-double me-1"></i><?= escape(pt('bellbored', 'mark_all_read')) ?></button>
         </form>
     <?php endif; ?>
 
@@ -44,7 +44,7 @@ include __DIR__.'/../../../views/header.php'; render_header('Notifications'); ?>
         <div class="card">
             <div class="card-body text-center py-5 text-muted">
                 <i class="fas fa-bell-slash fa-2x mb-3"></i>
-                <p class="mb-0">No notifications yet.</p>
+                <p class="mb-0"><?= escape(pt('bellbored', 'no_notifications_yet')) ?></p>
             </div>
         </div>
     <?php else: ?>
@@ -72,14 +72,14 @@ include __DIR__.'/../../../views/header.php'; render_header('Notifications'); ?>
                         </div>
                         <div class="ms-3">
                             <?php if ($n['link']): ?>
-                                <a href="<?= escape($n['link']) ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-external-link-alt me-1"></i>View</a>
+                                <a href="<?= escape($n['link']) ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-external-link-alt me-1"></i><?= escape(pt('bellbored', 'view')) ?></a>
                             <?php endif; ?>
                             <?php if (!$n['is_read']): ?>
                                 <form method="POST" action="<?= url('notifications') ?>" class="d-inline" data-confirm="Mark as read?">
                                     <input type="hidden" name="csrf_token" value="<?= generate_csrf_token() ?>">
                                     <input type="hidden" name="do" value="mark_read">
                                     <input type="hidden" name="id" value="<?= (int)$n['id'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-check me-1"></i>Mark read</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-check me-1"></i><?= escape(pt('bellbored', 'mark_read')) ?></button>
                                 </form>
                             <?php endif; ?>
                         </div>

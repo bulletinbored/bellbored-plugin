@@ -1,0 +1,11 @@
+{
+    "plugin_name": "bellbored",
+    "notifications": "Notifiche",
+    "no_notifications": "Nessuna notifica",
+    "loading": "Caricamento…",
+    "open_notifications": "Apri notifiche",
+    "mark_all_read": "Segna tutte come lette",
+    "mark_read": "Segna come letta",
+    "no_notifications_yet": "Ancora nessuna notifica.",
+    "view": "Visualizza"
+}

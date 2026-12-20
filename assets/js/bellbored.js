@@ -22,10 +22,21 @@
             return;
         }
 
-        var icon = userNav.querySelector('a[href*="notifications"][title="Notifications"]');
+        var icon = userNav.querySelector('a[data-mobile-tab="notifications"]')
+            || userNav.querySelector('a[href*="/notifications"]');
         if (!icon) {
             return;
         }
+
+        var labels = (window.bellbored && window.bellbored.labels) || {};
+        labels = {
+            notifications: labels.notifications || 'Notifications',
+            markAllRead: labels.markAllRead || 'Mark all as read',
+            markRead: labels.markRead || 'Mark as read',
+            noNotifications: labels.noNotifications || 'No notifications',
+            loading: labels.loading || 'Loading…',
+            openNotifications: labels.openNotifications || 'Open notifications'
+        };
 
         icon.classList.add('dropdown-toggle');
         icon.setAttribute('data-bs-toggle', 'dropdown');
@@ -38,7 +49,7 @@
         panel.style.width = '340px';
         panel.style.maxHeight = '420px';
         panel.style.overflowY = 'auto';
-        panel.innerHTML = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>Notifications</span><a class="small bellbored-mark-all" href="#" role="button">Mark all read</a></li><li><hr class="dropdown-divider"></li><li class="bellbored-empty-msg dropdown-item-text text-center text-muted py-3">Loading…</li>';
+        panel.innerHTML = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>' + labels.notifications + '</span><a class="small bellbored-mark-all" href="#" role="button">' + labels.markAllRead + '</a></li><li><hr class="dropdown-divider"></li><li class="bellbored-empty-msg dropdown-item-text text-center text-muted py-3">' + labels.loading + '</li>';
 
         (icon.closest('li') || icon.parentNode).appendChild(panel);
 
@@ -46,10 +57,9 @@
         if (!countEl) {
             countEl = document.createElement('span');
             countEl.className = 'nav-badge';
+            countEl.style.display = 'none';
             icon.appendChild(countEl);
         }
-
-        var labels = (window.bellbored && window.bellbored.labels) || { markAllRead: 'Mark all read', markRead: 'Mark as read' };
 
         function escapeHtml(s) {
             return String(s).replace(/[&<>"']/g, function (c) {
@@ -85,11 +95,11 @@
                     }
 
                     if (!data.items || !data.items.length) {
-                        panel.innerHTML = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>Notifications</span></li><li><hr class="dropdown-divider"></li><li class="bellbored-empty-msg dropdown-item-text text-center text-muted py-3">No notifications</li>';
+                        panel.innerHTML = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>' + escapeHtml(labels.notifications) + '</span></li><li><hr class="dropdown-divider"></li><li class="bellbored-empty-msg dropdown-item-text text-center text-muted py-3">' + escapeHtml(labels.noNotifications) + '</li>';
                         return;
                     }
 
-                    var html = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>Notifications</span><a class="small bellbored-mark-all" href="#" role="button">' + escapeHtml(labels.markAllRead) + '</a></li><li><hr class="dropdown-divider"></li>';
+                    var html = '<li class="dropdown-header d-flex justify-content-between align-items-center"><span><i class="fas fa-bell me-1"></i>' + escapeHtml(labels.notifications) + '</span><a class="small bellbored-mark-all" href="#" role="button">' + escapeHtml(labels.markAllRead) + '</a></li><li><hr class="dropdown-divider"></li>';
                     data.items.forEach(function (item) {
                         var label = item.title ? item.title : escapeHtml(item.message);
                         var href = item.link || (B.baseUrl + '/notifications');
@@ -100,7 +110,7 @@
                         }
                         html += '</li>';
                     });
-                    html += '<li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-center" href="' + B.baseUrl + '/notifications"><i class="fas fa-bell me-2"></i>Open notifications</a></li>';
+                    html += '<li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-center" href="' + B.baseUrl + '/notifications"><i class="fas fa-bell me-2"></i>' + escapeHtml(labels.openNotifications) + '</a></li>';
                     panel.innerHTML = html;
                 })
                 .catch(function () {});
